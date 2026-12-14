@@ -2,9 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: dev
 resources:
-  - ../../base
-  - api-secret-scelle.yaml
+- ../../base
+- api-secret-scelle.yaml
 images:
-  - name: api
-    newName: ghcr.io/mrcoolbay/devops
-    newTag: bea82867
+- name: api
+  newName: ghcr.io/mrcoolbay/devops
+  newTag: 5c8bc400
