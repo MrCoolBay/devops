@@ -1,5 +1,7 @@
 # Image de base volontairement ancienne : elle sera corrigée plus tard dans le cours.
 FROM python:3.9-slim-buster
+# Rattache le package ghcr.io au dépôt (visibilité et droits hérités du dépôt).
+LABEL org.opencontainers.image.source="https://github.com/MrCoolBay/devops"
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
