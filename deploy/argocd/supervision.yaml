@@ -26,8 +26,22 @@ spec:
         grafana:
           fullnameOverride: grafana
           adminPassword: admin
+          # Ramasse-miettes Go plus actif : Docker est plafonné à 4 Go sur ce portable.
+          env: { GOMEMLIMIT: 150MiB }
           sidecar:
             dashboards: { enabled: true, label: grafana_dashboard, labelValue: "1", searchNamespace: ALL }
+            # Datasource déclarée directement ci-dessous : un sidecar Python de moins.
+            datasources: { enabled: false }
+          datasources:
+            datasources.yaml:
+              apiVersion: 1
+              datasources:
+                - name: Prometheus
+                  type: prometheus
+                  uid: prometheus # l'uid référencé par le dashboard RED
+                  access: proxy
+                  isDefault: true
+                  url: http://prometheus-operated.supervision:9090
         prometheus:
           prometheusSpec:
             # Lire les ServiceMonitor et PrometheusRule de tous les namespaces,
