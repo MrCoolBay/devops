@@ -33,10 +33,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Image multi-architecture : le runner est en amd64, mais un cluster kind sur
+      # un Mac Apple Silicon tourne en arm64 (sinon : « no match for platform in manifest »).
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
       - name: Construire et pousser l'image
         run: |
-          docker build --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" app
-          docker push "$IMAGE:$TAG"
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" --push app
 
       - name: Écrire le nouveau tag dans git
         run: |
