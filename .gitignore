@@ -3,3 +3,4 @@
 *.tfstate.*
 *-config
 .env
+.DS_Store
