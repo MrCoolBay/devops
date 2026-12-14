@@ -17,7 +17,7 @@ data:
       ],
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 3,
+      "version": 4,
       "editable": false,
       "graphTooltip": 1,
       "refresh": "10s",
@@ -92,7 +92,19 @@ data:
                   }
                 ]
               },
-              "decimals": 2
+              "decimals": 2,
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -162,7 +174,19 @@ data:
                   }
                 ]
               },
-              "decimals": 1
+              "decimals": 1,
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -252,6 +276,16 @@ data:
                       "index": 2
                     }
                   }
+                },
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
                 }
               ]
             },
@@ -315,7 +349,19 @@ data:
                   }
                 ]
               },
-              "decimals": 2
+              "decimals": 2,
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -384,7 +430,19 @@ data:
                     "value": 1
                   }
                 ]
-              }
+              },
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -450,7 +508,19 @@ data:
                   }
                 ]
               },
-              "decimals": 0
+              "decimals": 0,
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": []
           },
@@ -899,7 +969,19 @@ data:
                 "cellOptions": {
                   "type": "auto"
                 }
-              }
+              },
+              "mappings": [
+                {
+                  "type": "special",
+                  "options": {
+                    "match": "nan",
+                    "result": {
+                      "text": "—",
+                      "index": 9
+                    }
+                  }
+                }
+              ]
             },
             "overrides": [
               {
