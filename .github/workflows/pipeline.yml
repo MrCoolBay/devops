@@ -1,11 +1,11 @@
 name: pipeline
 
-# Uniquement quand l'application change : le commit du pipeline ne touche que
-# deploy/, il ne redéclenche donc pas le pipeline (pas de boucle infinie).
+# Quand l'application ou le pipeline lui-même change. Le commit du pipeline ne
+# touche que deploy/ : il ne redéclenche donc pas le pipeline (pas de boucle infinie).
 on:
   push:
     branches: [main]
-    paths: ["app/**"]
+    paths: ["app/**", ".github/workflows/**"]
 
 permissions:
   contents: write # pousser le commit qui écrit le tag
@@ -27,21 +27,40 @@ jobs:
           echo "TAG=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
+      # Image multi-architecture : le runner est en amd64, mais un cluster kind sur
+      # un Mac Apple Silicon tourne en arm64 (sinon : « no match for platform in manifest »).
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # 1. Construire, sans pousser : l'image (variante du runner) est chargée en local
+      #    pour être scannée.
+      - name: Construire l'image
+        run: |
+          docker buildx build --platform linux/amd64 --load \
+            --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" app
+
+      # 2. Scanner, de façon bloquante : une image vulnérable n'atteint jamais la
+      #    registry, donc jamais le cluster.
+      - name: Scanner l'image (bloquant)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ env.TAG }}
+          severity: HIGH,CRITICAL # ne bloquer que sur ce qui est grave
+          ignore-unfixed: true # ... et que l'on peut corriger
+          exit-code: "1" # faire échouer le pipeline
+
+      # 3. Pousser, seulement si le scan est passé. Mêmes sources, même cache de build :
+      #    les couches amd64 scannées sont réutilisées, l'arm64 est construite à côté.
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Image multi-architecture : le runner est en amd64, mais un cluster kind sur
-      # un Mac Apple Silicon tourne en arm64 (sinon : « no match for platform in manifest »).
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-
-      - name: Construire et pousser l'image
+      - name: Pousser l'image
         run: |
-          docker buildx build --platform linux/amd64,linux/arm64 \
-            --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" --push app
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            --build-arg VERSION="$TAG" -t "$IMAGE:$TAG" app
 
       - name: Écrire le nouveau tag dans git
         run: |
