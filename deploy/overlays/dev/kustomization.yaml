@@ -6,4 +6,4 @@ resources:
 images:
 - name: api
   newName: ghcr.io/mrcoolbay/devops
-  newTag: fb9ace14
+  newTag: bea82867
