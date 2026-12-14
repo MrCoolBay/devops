@@ -6,6 +6,17 @@ resource "helm_release" "argocd" {
   chart            = "argo-cd"
   version          = var.version_chart
   timeout          = 600
+
+  # Allègement pour un portable (Docker plafonné à 4 Go) : pas de SSO (dex) ni de
+  # notifications, et un ramasse-miettes Go plus actif sur le contrôleur, qui garde
+  # en cache tous les objets du cluster.
+  values = [yamlencode({
+    dex           = { enabled = false }
+    notifications = { enabled = false }
+    controller = {
+      env = [{ name = "GOMEMLIMIT", value = "250MiB" }]
+    }
+  })]
 }
 
 # Application racine (« app of apps ») : ArgoCD lit deploy/argocd/ et crée les
