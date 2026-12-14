@@ -17,7 +17,7 @@ data:
       ],
       "timezone": "browser",
       "schemaVersion": 39,
-      "version": 2,
+      "version": 3,
       "editable": false,
       "graphTooltip": 1,
       "refresh": "10s",
@@ -57,7 +57,7 @@ data:
         {
           "id": 2,
           "type": "stat",
-          "title": "Disponibilité dev (2 min)",
+          "title": "Disponibilité dev",
           "description": "Part des requêtes de dev sans réponse 5xx, sur 2 minutes (recording rule api:taux_erreur:2m). Objectif : 99 %.",
           "datasource": {
             "type": "prometheus",
@@ -141,7 +141,7 @@ data:
           },
           "fieldConfig": {
             "defaults": {
-              "unit": "none",
+              "unit": "suffix:×",
               "color": {
                 "mode": "thresholds"
               },
@@ -641,8 +641,7 @@ data:
                   }
                 ]
               },
-              "min": 0,
-              "max": 1
+              "min": 0
             },
             "overrides": [
               {
@@ -699,7 +698,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\", status=~\"5..\"}[1m])) / sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m]))",
+              "expr": "(sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\", status=~\"5..\"}[1m])) or sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m])) * 0) / sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m]))",
               "legendFormat": "{{namespace}}"
             }
           ]
@@ -824,7 +823,7 @@ data:
             "uid": "prometheus"
           },
           "gridPos": {
-            "h": 6,
+            "h": 5,
             "w": 24,
             "x": 0,
             "y": 17
@@ -848,7 +847,7 @@ data:
                 "type": "prometheus",
                 "uid": "prometheus"
               },
-              "expr": "sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\", status=~\"5..\"}[1m])) / sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m]))",
+              "expr": "(sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\", status=~\"5..\"}[1m])) or sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m])) * 0) / sum by (namespace) (rate(http_requests_total{namespace=~\"dev|prod\"}[1m]))",
               "legendFormat": "",
               "instant": true,
               "range": false,
