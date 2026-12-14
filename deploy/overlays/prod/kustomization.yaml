@@ -5,8 +5,8 @@ resources:
   - ../../base
 images:
   - name: api
-    newName: api
-    newTag: initial
+    newName: ghcr.io/mrcoolbay/devops
+    newTag: bea82867
 replicas:
   - name: api
     count: 2
