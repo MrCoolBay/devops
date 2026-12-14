@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno
+  namespace: argocd
+  annotations:
+    # Comparaison côté serveur : sans elle, l'application reste OutOfSync à cause des
+    # champs remplis par l'API (webhooks, CRD).
+    argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+  project: default
+  source:
+    repoURL: https://kyverno.github.io/kyverno/
+    chart: kyverno
+    targetRevision: 3.9.1
+    helm:
+      # Seul l'admission controller sert ici : il valide les objets à leur création.
+      values: |
+        backgroundController: { enabled: false }
+        cleanupController: { enabled: false }
+        reportsController: { enabled: false }
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
